@@ -126,6 +126,53 @@ private slots:
         QVERIFY(find(QStringLiteral("wifiStatusText")));
     }
 
+    void hidesEthernetWithoutAWiredAdapter()
+    {
+        QVERIFY2(loadPage(), qPrintable(loaderError()));
+        QQuickItem *row = find(QStringLiteral("ethernetRow"));
+        QVERIFY(row);
+        QVERIFY(!row->isVisible());
+        QCOMPARE(row->height(), 0.0);
+    }
+
+    void showsTheEthernetConnectionInsideTheWifiPage()
+    {
+        m_mock->setProperty("ethernet", QVariantMap{{QStringLiteral("available"), true},
+                                                   {QStringLiteral("state"), QStringLiteral("Connected")},
+                                                   {QStringLiteral("speed"), 1000},
+                                                   {QStringLiteral("ipv4Address"), QStringLiteral("10.0.2.15")}});
+        m_mock->setProperty("ethernetStatus", QStringLiteral("Connected, 1 Gbit/s"));
+        QVERIFY2(loadPage(), qPrintable(loaderError()));
+        QQuickItem *row = find(QStringLiteral("ethernetRow"));
+        QVERIFY(row && row->isVisible());
+        QVERIFY(row->height() > 0);
+        QCOMPARE(find(QStringLiteral("ethernetName"))->property("text").toString(), QStringLiteral("Ethernet"));
+        QCOMPARE(find(QStringLiteral("ethernetDetail"))->property("text").toString(),
+                 QStringLiteral("Connected, 1 Gbit/s · 10.0.2.15"));
+        QCOMPARE(find(QStringLiteral("ethernetSymbol"))->property("kind").toString(), QStringLiteral("ethernet"));
+        QCOMPARE(find(QStringLiteral("ethernetSymbol"))->opacity(), 1.0);
+    }
+
+    void dimsTheEthernetSymbolWithoutALink()
+    {
+        m_mock->setProperty("ethernet", QVariantMap{{QStringLiteral("available"), true},
+                                                   {QStringLiteral("state"), QStringLiteral("NoCable")}});
+        m_mock->setProperty("ethernetStatus", QStringLiteral("No cable"));
+        QVERIFY2(loadPage(), qPrintable(loaderError()));
+        QVERIFY(find(QStringLiteral("ethernetRow"))->isVisible());
+        QCOMPARE(find(QStringLiteral("ethernetDetail"))->property("text").toString(), QStringLiteral("No cable"));
+        QVERIFY(find(QStringLiteral("ethernetSymbol"))->opacity() < 1.0);
+    }
+
+    void hidesEthernetWhenTheServiceIsUnavailable()
+    {
+        m_mock->setProperty("ethernet", QVariantMap{{QStringLiteral("available"), true},
+                                                   {QStringLiteral("state"), QStringLiteral("Connected")}});
+        m_mock->setProperty("serviceAvailable", false);
+        QVERIFY2(loadPage(), qPrintable(loaderError()));
+        QVERIFY(!find(QStringLiteral("ethernetRow"))->isVisible());
+    }
+
     void presentsEnabledAndDisabledState()
     {
         m_mock->setProperty("wifiStatus", QStringLiteral("2 networks available"));

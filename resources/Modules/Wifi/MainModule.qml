@@ -31,6 +31,14 @@ Item {
     readonly property var savedInfo: backend && backend.savedWifiInfo ? backend.savedWifiInfo : ({})
     readonly property bool infoLoading: !!backend && !!backend.savedWifiInfoLoading
     readonly property var sortedNetworks: sortNetworks(backend ? backend.networks : [])
+    readonly property var ethernetInfo: backend && backend.ethernet ? backend.ethernet : ({})
+    readonly property bool ethernetPresent: serviceReady && ethernetInfo.available === true
+    readonly property bool ethernetConnected: ethernetPresent && ethernetInfo.state === "Connected"
+    readonly property string ethernetDetail: {
+        const status = backend ? backend.ethernetStatus : ""
+        const address = ethernetInfo.ipv4Address ? String(ethernetInfo.ipv4Address) : ""
+        return ethernetConnected && address.length > 0 ? status + " · " + address : status
+    }
     readonly property string statusText: backend ? backend.wifiStatus : qsTr("Connectivity service unavailable.")
     readonly property bool infoActionsEnabled: !!backend && !backend.busy && !infoLoading
                                                && savedInfo.ssid === selectedSsid
@@ -561,6 +569,58 @@ Item {
                         }
                     }
                     background: Item {}
+                }
+            }
+
+            Item {
+                objectName: "ethernetRow"
+                visible: root.ethernetPresent
+                width: parent.width
+                height: visible ? 94 : 0
+                Accessible.role: Accessible.StaticText
+                Accessible.name: qsTr("Ethernet") + ", " + root.ethernetDetail
+                Text {
+                    objectName: "ethernetName"
+                    x: 55
+                    y: 11
+                    width: parent.width - 204
+                    text: qsTr("Ethernet")
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    font.family: Fonts.family
+                    font.weight: Font.DemiBold
+                    font.pixelSize: 32
+                    color: "white"
+                }
+                Text {
+                    objectName: "ethernetDetail"
+                    x: 55
+                    y: 49
+                    width: parent.width - 204
+                    text: root.ethernetDetail
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    font.family: Fonts.family
+                    font.weight: Font.Light
+                    font.pixelSize: 30
+                    color: "white"
+                }
+                SettingsSymbol {
+                    objectName: "ethernetSymbol"
+                    x: parent.width - 106
+                    y: 23
+                    width: 48
+                    height: 48
+                    kind: "ethernet"
+                    opacity: root.ethernetConnected ? 1 : 0.45
+                }
+                Rectangle {
+                    objectName: "ethernetDivider"
+                    x: 47
+                    y: 92
+                    width: parent.width - 94
+                    height: 2
+                    color: "#d4dadd"
                 }
             }
 

@@ -10,6 +10,8 @@ QtObject {
     property string activeSsid: ""
     property string wifiStatus: "Ready"
     property var networks: []
+    property var ethernet: ({available: false, state: "Unavailable", speed: 0, ipv4Address: ""})
+    property string ethernetStatus: "No Ethernet adapter found."
     property var savedWifiInfo: ({})
     property bool savedWifiInfoLoading: false
     property string requestedInfoSsid: ""

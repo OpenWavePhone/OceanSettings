@@ -142,6 +142,28 @@ Item {
                 PathAngleArc { centerX: 24; centerY: 39; radiusX: 2.5; radiusY: 2.5; startAngle: 0; sweepAngle: 360 }
             }
             ShapePath {
+                strokeColor: root.kind === "ethernet" ? root.color : "transparent"
+                strokeWidth: 3.4
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                startX: 9; startY: 9
+                PathLine { x: 39; y: 9 }
+                PathLine { x: 39; y: 28 }
+                PathLine { x: 33; y: 28 }
+                PathLine { x: 33; y: 38 }
+                PathLine { x: 15; y: 38 }
+                PathLine { x: 15; y: 28 }
+                PathLine { x: 9; y: 28 }
+                PathLine { x: 9; y: 9 }
+                PathMove { x: 17; y: 16 }
+                PathLine { x: 17; y: 22 }
+                PathMove { x: 24; y: 16 }
+                PathLine { x: 24; y: 22 }
+                PathMove { x: 31; y: 16 }
+                PathLine { x: 31; y: 22 }
+            }
+            ShapePath {
                 strokeColor: root.kind === "plus" ? root.color : "transparent"
                 strokeWidth: 4
                 fillColor: "transparent"

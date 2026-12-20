@@ -29,7 +29,7 @@ qt_add_qml_module(appOceanSettings
     IMPORT_PATH "${OpenWaveSDK_QML_IMPORT_PATH}"
     QML_FILES
         Main.qml SettingsPage.qml AppearancePage.qml SubpageHeader.qml QuickMenuPage.qml QuickMenuAppletRow.qml AppearanceCard.qml AppearanceMenu.qml SettingsRow.qml SettingsSymbol.qml AccentPaletteCard.qml
-        FrostedBackground.qml PermissionsPage.qml AppDefaultsPage.qml DefaultAppsPage.qml AppsPage.qml
+        FrostedBackground.qml PermissionsPage.qml AppDefaultsPage.qml DefaultAppsPage.qml AppsPage.qml AppCover.qml
     RESOURCES
         assets/icon.png assets/Pixel.png
 )

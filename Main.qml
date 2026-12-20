@@ -30,6 +30,9 @@ WRApplicationWindow {
 
     font.family: Fonts.family
 
+    Component.onCompleted: coverLoader.setSource("AppCover.qml", {"app": root, "page": page})
+    Loader { id: coverLoader }
+
     function goBack() {
         if (!page.back()) exitRequested(false)
     }
