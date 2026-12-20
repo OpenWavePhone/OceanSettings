@@ -1,9 +1,4 @@
 #include <QGuiApplication>
-#include "../../userspace/qa/PortalSettingsHarness.h"
-#include "../../userspace/qa/WifiSettingsHarness.h"
-#include "../../userspace/qa/KeyboardHarness.h"
-#include "../../userspace/qa/SettingsPowerHarness.h"
-#include "../../userspace/qa/SettingsAndroidHarness.h"
 #include <OpenWave/Application.h>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -23,10 +18,6 @@
 #include "PreferenceBroker.h"
 #include <OpenWave/ApplicationsClient.h>
 #include "QuickMenuAppletRegistry.h"
-#include "../../userspace/qa/AssociationHarness.h"
-#include "../../userspace/qa/SettingsUninstallHarness.h"
-#include "../../userspace/qa/SettingsWifiModuleHarness.h"
-#include "../../userspace/qa/SettingsQuickMenuHarness.h"
 #include <OpenWave/ConnectivityBackend.h>
 #include <OpenWave/TimeBackend.h>
 #include <OpenWave/WallpaperClient.h>
@@ -97,15 +88,6 @@ int main(int argc, char *argv[])
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
     engine.loadFromModule("OceanSettings", "Main");
-    installPortalSettingsHarness(&app, &engine, &portals, &wallpaper);
-    installWifiSettingsHarness(&app, &connectivity);
-    installWifiModuleHarness(&app, &engine);
-    installSettingsQuickMenuHarness(&app, &engine);
-    installKeyboardHarness(&app, &engine, false);
-    installSettingsPowerHarness(&app, &engine);
-    installSettingsAndroidHarness(&app, &engine);
-    installSettingsUninstallHarness(&app, &engine, &applications);
-    installSettingsAssociationHarness(&app, &applications);
     SettingsLinkOpener links(&engine);
     for (const QString &argument : QCoreApplication::arguments().mid(1)) {
         const QString category = settingsLinkCategory(argument);
