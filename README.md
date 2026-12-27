@@ -6,15 +6,9 @@ owns the application window; SettingsPage, SettingsRow, SettingsSymbol and
 SettingsBackend live here, with their assets and tests. Qt Creator's existing
 local project settings are preserved.
 
-Build and install all OpenWave userspace from the ThunderOS root:
-
-```sh
-ninja userspace
-```
-
-This stages `/usr/bin/ocean-settings`,
+See [Building](#building). The build stages `/usr/bin/ocean-settings`,
 `/usr/share/applications/ocean-settings.desktop`, its icon, fonts and licenses
-in `rootfs`. The launcher recognizes the installed desktop entry and executable
+in the root filesystem. The launcher recognizes the installed desktop entry and executable
 before enabling Settings. Other app icons remain unavailable.
 
 Ocean is the sole EGLFS/DRM owner and runs the Wayland compositor. It launches
@@ -56,7 +50,7 @@ available. Both apps use the shared path, so Reduce motion still affects Ocean
 Launcher after returning from Settings. Saves flush the file and directory entry.
 Desktop builds use the corresponding XDG configuration directory.
 
-Tests from the ThunderOS root:
+Tests, from the root of the OpenWave OS tree:
 
 ```sh
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
@@ -78,14 +72,11 @@ This builds inside an [OpenWave OS](https://github.com/OpenWavePhone/openwave-os
 this repository is the `OceanLauncher/OceanSettings` submodule. It uses the tree's SDK, build files and
 shared sources, so a clone of this repository on its own does not build.
 
-In the OpenWave OS tree, fetch every submodule and source at its pinned version,
-then build the system apps:
+In the OpenWave OS tree, follow its `README.md` to fetch the sources and configure the
+build, then build the system apps:
 
 ```sh
-ninja sync
-ninja userspace
+./build-openwave -C out/openwave userspace
 ```
 
-`sync` needs Git, curl, tar, patch, Meson, Ninja and Python 3 on the build machine.
-`userspace` also needs a toolchain and target system root that are already
-built. Building those from a fresh clone does not work yet.
+The first build also compiles the libraries the apps need, which takes hours.
