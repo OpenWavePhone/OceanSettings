@@ -720,13 +720,13 @@ Item {
             compare(page.builtinTabs.indexOf("wifi"), -1)
             compare(findChild(page, "settingsTab_wifi"), null)
             verify(findChild(page, "settingsTab_Wi-Fi") !== null)
-            compare(page.moduleEntries.length, 3)
+            compare(page.moduleEntries.length, 5)
             compare(page.moduleEntries.filter(entry => entry.id === "com.openwave.settings.wifi").length, 1)
             compare(page.moduleEntries.filter(entry => entry.name === "Wi-Fi").length, 1)
             compare(page.tabs[0], "Wi-Fi")
             compare(page.tabEntries[0].moduleId, "com.openwave.settings.wifi")
             compare(wifiTab(), 0)
-            compare(page.tabs.slice(1).join(","), "Bluetooth,General,accessibility,appearance,apps")
+            compare(page.tabs.slice(1).join(","), "Bluetooth,Mobile Data,Sounds,General,accessibility,appearance,apps")
             const wifiSearch = page.searchEntries.filter(entry => entry.title === "Wi-Fi")
             compare(wifiSearch.length, 1)
             compare(wifiSearch[0].key, "com.openwave.settings.wifi")
@@ -741,10 +741,25 @@ Item {
                                 "settingsForgetWifi", "settingsTab_wifi", "wifiNetwork_Open Network"])
                 compare(findChild(page, name), null)
         }
+        function test_onlyTheWallpaperRequestOpensTheCropper() {
+            let copies = 0
+            const file = { temporaryCopy: () => { copies++; return "" } }
+            fileChooser.completed([file])
+            compare(copies, 0)
+            page.chooseWallpaperFile("files")
+            fileChooser.busy = false
+            fileChooser.completed([file])
+            compare(copies, 1)
+            page.chooseWallpaperFile("files")
+            fileChooser.busy = false
+            fileChooser.cancelled()
+            fileChooser.completed([file])
+            compare(copies, 1)
+        }
         function test_otherThreeBuiltInTabsRemain() {
             compare(page.builtinTabs.length, 3)
             compare(page.builtinTabs.join(","), "accessibility,appearance,apps")
-            compare(page.tabs.length, 6)
+            compare(page.tabs.length, 8)
             const selected = [page.accessibilityTab, page.appearanceTab, page.appsTab]
             for (const index of selected) {
                 page.selectTab(index)
@@ -806,9 +821,11 @@ Item {
             }
             tryVerify(() => findChild(page, "wifiModule") === null)
         }
-        function test_generalIsTheThirdTabFromTheRegistryAndHasNoBuiltInPage() {
-            compare(page.tabs.join(","), "Wi-Fi,Bluetooth,General,accessibility,appearance,apps")
-            compare(page.tabEntries[2].moduleId, "com.openwave.settings.general")
+        function test_generalComesAfterSoundsFromTheRegistryAndHasNoBuiltInPage() {
+            compare(page.tabs.join(","), "Wi-Fi,Bluetooth,Mobile Data,Sounds,General,accessibility,appearance,apps")
+            compare(page.tabEntries[2].moduleId, "com.openwave.settings.mobiledata")
+            compare(page.tabEntries[3].moduleId, "com.openwave.settings.sounds")
+            compare(page.tabEntries[4].moduleId, "com.openwave.settings.general")
             compare(page.builtinTabs.indexOf("general"), -1)
             compare(findChild(page, "settingsTab_general"), null)
             verify(findChild(page, "settingsTab_General") !== null)

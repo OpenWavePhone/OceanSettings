@@ -27,8 +27,15 @@ installed IANA zones. The daemon validates the selection and updates
 `/etc/localtime` and `/etc/timezone`; Ocean refreshes its clock after changes.
 Wi-Fi and Bluetooth use `connectivityd` over the system bus. Wi-Fi is the
 dynamically loaded module in `resources/Modules/Wifi/`, discovered by the
-registry and shown as the last tab; it covers scanning, connecting, saved-network
+registry and shown as the first tab; it covers scanning, connecting, saved-network
 details, IP and DNS settings, forgetting networks and adding hidden networks.
+Mobile Data, in `resources/Modules/MobileData/`, works the same way. It turns
+mobile data and data while roaming on or off and saves the operator's access
+point. The saved password is never shown again.
+Sounds, in `resources/Modules/Sounds/`, lists the ringtones and picks the one for
+calls. Add ringtone asks for an MP3, Ogg or M4A file, and `RingtoneFile` turns up to
+a minute of it into the WAV file that `audiod` keeps. It reads the file with a small
+FFmpeg from `build/third_party/ffmpeg-audio`, inside the app's own sandbox.
 The Bluetooth page
 shows connected and previously paired devices above a separator, with discovered
 devices below it, and starts a 30-second scan when opened. Tap an unpaired device
@@ -40,8 +47,8 @@ immediately and preserves pairing. Nicknames use BlueZ's persisted Alias propert
 The slide respects Reduce motion. The current pairing
 agent supports devices that can pair without entering or confirming a code;
 other pairing methods need a confirmation UI. SBC A2DP audio is available when
-a Bluetooth adapter is passed through to the guest. Ocean's battery and
-cellular graphics remain placeholders.
+a Bluetooth adapter is passed through to the guest. Ocean's battery graphic
+remains a placeholder.
 
 Shared system preferences live at `/var/lib/openwave/OpenWave/settings.ini` on
 OpenWave. The previous `OpenWave/Ocean Launcher/settings.ini` is copied on first
@@ -62,6 +69,9 @@ cmake -S OceanLauncher/OceanSettings/tests/backend \
 cmake --build out/ocean-settings-backend-tests
 ctest --test-dir out/ocean-settings-backend-tests --output-on-failure
 ```
+
+The Wi-Fi, Mobile Data and Sounds pages have their own tests in `tests/wifi`,
+`tests/mobiledata` and `tests/sounds`, built and run the same way.
 
 The separate project owns Main.qml, SettingsPage.qml, SettingsRow.qml,
 SettingsSymbol.qml, SettingsBackend.cpp/.h, its resources, and its tests.

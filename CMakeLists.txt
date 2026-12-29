@@ -21,6 +21,7 @@ target_include_directories(openwave-settings-registry PUBLIC "${CMAKE_CURRENT_SO
 qt_add_executable(appOceanSettings main.cpp SettingsBackend.cpp SettingsBackend.h ApplicationsBackend.cpp ApplicationsBackend.h
     SettingsEnvironment.cpp SettingsEnvironment.h SettingsGeneralService.cpp SettingsGeneralService.h
     AndroidSupport.cpp AndroidSupport.h SettingsLinks.h
+    RingtoneLibrary.cpp RingtoneLibrary.h RingtoneFile.cpp RingtoneFile.h
     AppearanceManager.cpp AppearanceManager.h PreferenceBroker.cpp PreferenceBroker.h
 )
 qt_add_qml_module(appOceanSettings
@@ -42,6 +43,12 @@ set_target_properties(appOceanSettings PROPERTIES
 )
 target_link_libraries(appOceanSettings PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Svg openwave-settings-registryplugin openwave-quickmenuplugin openwave-quickmenu)
 target_link_libraries(appOceanSettings PRIVATE OpenWave::Application OpenWave::Controls OpenWave::Fonts OpenWave::Theme OpenWave::Connectivity OpenWave::Time OpenWave::Wallpaper OpenWave::FileChooser OpenWave::Prompts OpenWave::ApplicationData OpenWave::Permissions OpenWave::Applications OpenWave::Identity)
+# FFmpeg with nothing in it but reading MP3, Ogg and M4A sound: build/third_party/ffmpeg-audio
+set(FFMPEG_AUDIO_DIR "${CMAKE_SYSROOT}/usr/lib/ffmpeg-audio" CACHE PATH "The small FFmpeg for ringtones")
+target_include_directories(appOceanSettings PRIVATE "${FFMPEG_AUDIO_DIR}/include")
+target_link_libraries(appOceanSettings PRIVATE
+    "${FFMPEG_AUDIO_DIR}/lib/libavformat.a" "${FFMPEG_AUDIO_DIR}/lib/libavcodec.a"
+    "${FFMPEG_AUDIO_DIR}/lib/libswresample.a" "${FFMPEG_AUDIO_DIR}/lib/libavutil.a" m)
 if(CMAKE_CROSSCOMPILING)
     target_include_directories(appOceanSettings PRIVATE
         "${CMAKE_SYSROOT}/usr/include/glib-2.0"
@@ -58,4 +65,6 @@ install(FILES assets/icon.png DESTINATION ${CMAKE_INSTALL_DATADIR}/pixmaps RENAM
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/OpenWaveBundle.cmake")
 openwave_install_bundle(appOceanSettings com.openwave.settings SYSTEM)
 install(FILES assets/icon.png DESTINATION /System/Applications/com.openwave.settings/share/icons)
+install(FILES ../../third_party/gstreamer/subprojects/FFmpeg/COPYING.LGPLv2.1
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/ocean-settings/ffmpeg)
 install(DIRECTORY resources/Modules/ DESTINATION /System/Applications/com.openwave.settings/resources/Modules)

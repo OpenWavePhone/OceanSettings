@@ -1,0 +1,14 @@
+{
+  "id": "com.openwave.settings.mobiledata",
+  "name": "Mobile Data",
+  "description": "Internet over the mobile network",
+  "icon": "network-cellular",
+  "category": "Connectivity",
+  "order": 25,
+  "apiVersion": 1,
+  "entry": "MainModule.qml",
+  "search": [
+    {"key": "roaming", "title": "Data while roaming", "detail": "Mobile data abroad"},
+    {"key": "access-point", "title": "Access point", "detail": "APN, user name and password from your operator"}
+  ]
+}

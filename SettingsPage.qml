@@ -203,6 +203,8 @@ Item {
         return false
     }
 
+    // Android support and the ringtones ask for files through the same client.
+    property bool wallpaperRequested: false
     function chooseWallpaperFile(imageSource) {
         if (!portalClient || portalClient.busy) return
         wallpaperSourceMenu.close()
@@ -212,6 +214,7 @@ Item {
             primaryTitle: qsTr("image"),
             requestIdentifier: "settings-wallpaper"
         }
+        wallpaperRequested = true
         if (imageSource === "photos") portalClient.openPhoto(options)
         else portalClient.openFile(Object.assign(options, {
             mimeTypes: ["image/*"], imageSource: "files"
@@ -235,12 +238,19 @@ Item {
     Connections {
         target: root.portalClient
         function onCompleted(grants) {
+            if (!root.wallpaperRequested) return
+            root.wallpaperRequested = false
             if (!grants.length) { root.showMessage(qsTr("No image was selected.")); return }
             const url = grants[0].temporaryCopy()
             if (!url.toString().length) { root.showMessage(qsTr("The selected image could not be opened.")); return }
             wallpaperCropDialog.openImage(url)
         }
-        function onErrorOccurred(message) { root.showMessage(message) }
+        function onCancelled() { root.wallpaperRequested = false }
+        function onErrorOccurred(message) {
+            if (!root.wallpaperRequested) return
+            root.wallpaperRequested = false
+            root.showMessage(message)
+        }
     }
 
     FrostedBackground { anchors.fill: parent; source: root.wallpaper; visible: root.wallpaper && root.wallpaper.status === Image.Ready }

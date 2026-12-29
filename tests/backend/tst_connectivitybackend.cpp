@@ -38,6 +38,35 @@ int main(int argc, char **argv)
         return QVariantMap();
     };
     CHECK(waitUntil([&] { return backend.serviceAvailable() && backend.bluetoothDevices().size() == 3; }));
+
+    const auto mobile = [&](const char *key) { return backend.mobileData().value(QLatin1String(key)).toString(); };
+    int saved = 0;
+    QObject::connect(&backend, &ConnectivityBackend::accessPointSaved, [&] { ++saved; });
+    CHECK(mobile("operator") == QStringLiteral("OpenTel") && mobile("strength") == QStringLiteral("80"));
+    CHECK(mobile("state") == QStringLiteral("Off"));
+    CHECK(backend.mobileDataStatus() == QStringLiteral("Mobile data is off."));
+    backend.setMobileDataEnabled(true);
+    CHECK(waitUntil([&] { return !backend.busy() && mobile("state") == QStringLiteral("NoAccessPoint"); }));
+    backend.saveAccessPoint(QStringLiteral("not valid"), {}, {});
+    CHECK(waitUntil([&] { return !backend.busy() && errors.size() == 1; }));
+    CHECK(errors.takeLast() == QStringLiteral("Check the access point's name, user name and password.") && saved == 0);
+    backend.saveAccessPoint(QStringLiteral(" internet "), QStringLiteral("me"), QStringLiteral("secret"));
+    CHECK(waitUntil([&] { return !backend.busy() && saved == 1; }));
+    CHECK(backend.accessPoint().value(QStringLiteral("name")) == QStringLiteral("internet"));
+    CHECK(!backend.accessPoint().contains(QStringLiteral("password")));
+    CHECK(mobile("inUse") == QStringLiteral("true") && backend.mobileDataStatus() == QStringLiteral("Connected"));
+    backend.loadAccessPoint();
+    CHECK(waitUntil([&] { return !backend.busy(); }));
+    CHECK(backend.accessPoint().value(QStringLiteral("user")) == QStringLiteral("me"));
+    backend.refresh();
+    backend.saveAccessPoint(QStringLiteral("web.example"), {}, {});
+    backend.loadAccessPoint();
+    CHECK(waitUntil([&] { return !backend.busy() && saved == 2; }));
+    CHECK(backend.accessPoint().value(QStringLiteral("name")) == QStringLiteral("web.example"));
+    backend.setMobileDataRoaming(true);
+    CHECK(waitUntil([&] { return !backend.busy() && mobile("roaming") == QStringLiteral("true"); }));
+    CHECK(errors.isEmpty());
+
     backend.pairBluetoothDevice(normal);
     CHECK(backend.bluetoothActionState() == QStringLiteral("pairing"));
     CHECK(backend.bluetoothActionPath() == normal);
@@ -74,6 +103,6 @@ int main(int argc, char **argv)
     backend.setBluetoothEnabled(false);
     CHECK(waitUntil([&] { return !backend.busy() && !backend.bluetoothEnabled(); }));
     CHECK(backend.bluetoothActionState().isEmpty());
-    std::puts("PASS: pairing/connect phases, nickname, disconnect, forget, failures, queued power-off");
+    std::puts("PASS: mobile data, pairing/connect phases, nickname, disconnect, forget, failures, queued power-off");
     return 0;
 }

@@ -1,0 +1,14 @@
+{
+  "id": "com.openwave.settings.sounds",
+  "name": "Sounds",
+  "description": "Ringtone",
+  "icon": "preferences-desktop-sound",
+  "category": "System",
+  "order": 28,
+  "apiVersion": 1,
+  "entry": "MainModule.qml",
+  "search": [
+    {"key": "ringtone", "title": "Ringtone", "detail": "What plays when somebody calls"},
+    {"key": "add-ringtone", "title": "Add ringtone", "detail": "Use an MP3, Ogg or M4A file"}
+  ]
+}

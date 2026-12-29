@@ -26,6 +26,7 @@ for index in range(1, 4):
                      'paired': GLib.Variant('b', False), 'connected': GLib.Variant('b', False)}
 enabled = True
 operations = []
+mobile = {'state': 'Off', 'roaming': False, 'name': '', 'user': ''}
 
 def handle(conn, sender, path, interface, method, parameters, invocation):
     global enabled
@@ -33,9 +34,32 @@ def handle(conn, sender, path, interface, method, parameters, invocation):
     if method == 'GetState':
         invocation.return_value(GLib.Variant('(a{sv})', ({
             'bluetoothAdapterAvailable': GLib.Variant('b', True),
-            'bluetoothEnabled': GLib.Variant('b', enabled)},)))
+            'bluetoothEnabled': GLib.Variant('b', enabled),
+            'cellularModemAvailable': GLib.Variant('b', True),
+            'cellularSimPresent': GLib.Variant('b', True),
+            'cellularStrength': GLib.Variant('u', 80),
+            'cellularOperator': GLib.Variant('s', 'OpenTel'),
+            'primaryConnection': GLib.Variant('s', 'cellular' if mobile['state'] == 'Connected' else ''),
+            'mobileDataState': GLib.Variant('s', mobile['state']),
+            'mobileDataRoaming': GLib.Variant('b', mobile['roaming'])},)))
     elif method == 'ListBluetoothDevices':
         invocation.return_value(GLib.Variant('(aa{sv})', (list(devices.values()),)))
+    elif method == 'SetMobileDataEnabled':
+        mobile['state'] = 'Off' if not args[0] else 'Connected' if mobile['name'] else 'NoAccessPoint'
+        invocation.return_value(None)
+    elif method == 'SetMobileDataRoaming':
+        mobile['roaming'] = args[0]
+        invocation.return_value(None)
+    elif method == 'GetAccessPoint':
+        invocation.return_value(GLib.Variant('(ss)', (mobile['name'], mobile['user'])))
+    elif method == 'SetAccessPoint':
+        operations.append((method, args))
+        if ' ' in args[0]:
+            invocation.return_dbus_error('org.openwave.Connectivity.InvalidArgument', 'This access point is not valid')
+        else:
+            mobile['name'], mobile['user'] = args[:2]
+            if mobile['state'] == 'NoAccessPoint': mobile['state'] = 'Connected'
+            invocation.return_value(None)
     elif method == 'SetBluetoothEnabled':
         enabled = args[0]
         operations.append((method, enabled))
@@ -81,6 +105,7 @@ try:
     assert operations.count(('ConnectDevice', normal)) == 1
     assert operations.count(('ConnectDevice', connection_failed)) == 1, 'Queued power-off failed to suppress Connect'
     assert ('SetDeviceAlias', normal) in operations
+    assert ('SetAccessPoint', ('internet', 'me', 'secret')) in operations
     print('PASS: private D-Bus operation sequence', flush=True)
 finally:
     connection.unregister_object(registration)

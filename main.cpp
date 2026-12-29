@@ -8,6 +8,7 @@
 #include "SettingsEnvironment.h"
 #include "SettingsGeneralService.h"
 #include "AndroidSupport.h"
+#include "RingtoneLibrary.h"
 #include "SettingsLinks.h"
 #include <OpenWave/ApplicationChannel.h>
 #include <QJsonArray>
@@ -57,6 +58,7 @@ int main(int argc, char *argv[])
     WallpaperClient wallpaper;
     OpenWavePortals portals;
     AndroidSupport android(&portals);
+    RingtoneLibrary ringtones(&portals);
     OpenWavePromptClient prompts;
     OpenWave::PermissionClient permissions;
     ApplicationsBackend applications;
@@ -71,6 +73,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("SettingsEnvironment"), &environment);
     engine.rootContext()->setContextProperty(QStringLiteral("General"), &general);
     engine.rootContext()->setContextProperty(QStringLiteral("Android"), &android);
+    engine.rootContext()->setContextProperty(QStringLiteral("Ringtones"), &ringtones);
     engine.rootContext()->setContextProperty(QStringLiteral("QuickMenuApplets"), &quickMenuApplets);
     engine.rootContext()->setContextProperty(QStringLiteral("Appearances"), &appearances);
     engine.setInitialProperties({
