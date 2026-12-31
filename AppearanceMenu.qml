@@ -43,9 +43,12 @@ Item {
         cardWidth = target.width
         cardHeight = target.height
         unit = Math.max(0.01, (bottomRight.x - topLeft.x) / target.width)
+        const needed = (gap + bodyHeight) * unit
+        const below = overlay.height - 12 * unit - bottomRight.y
+        opensUp = needed > below && needed <= topLeft.y - 12 * unit
         originX = topLeft.x
-        originY = topLeft.y
-        opensUp = bottomRight.y + (gap + bodyHeight) * unit > overlay.height - 12 * unit
+        // A turned screen can be too low for the menu on either side. Then the card moves up with it.
+        originY = opensUp || needed <= below ? topLeft.y : Math.max(12 * unit, topLeft.y - (needed - below))
     }
 
     function finishClose() {

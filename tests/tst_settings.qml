@@ -562,6 +562,20 @@ Item {
             compare(appearances.calls, [])
             tryVerify(() => findChild(page, "settingsAppearanceMenuLayer").dim > 0.99)
         }
+        function test_theMenuStaysOnATurnedScreen() {
+            openAppearanceTab()
+            app.width = 960
+            app.height = 544
+            wait(50)
+            longPress(findChild(page, "settingsAppearanceCard_space"))
+            const drawer = findChild(page, "settingsAppearanceMenu")
+            const card = findChild(page, "settingsAppearanceMenuCard")
+            verify(drawer !== null && card !== null)
+            tryCompare(drawer, "height", 336)
+            verify(card.mapToItem(null, 0, 0).y >= 0)
+            verify(drawer.mapToItem(null, 0, 0).y >= 0)
+            verify(drawer.mapToItem(null, 0, drawer.height).y <= app.height)
+        }
         function test_tappingTheDimmedBackgroundClosesTheMenu() {
             openAppearanceTab()
             longPress(findChild(page, "settingsAppearanceCard_mine"))
@@ -649,6 +663,8 @@ Item {
             openAppearanceTab()
             appearanceHost().beginCreate()
             tryCompare(appearanceHost(), "slideProgress", 1)
+            const pane = findChild(page, "settingsMainPane")
+            pane.contentY = pane.contentHeight - pane.height
             const track = findChild(page, "settingsAppearanceHue")
             mouseClick(track, track.width * 0.25, track.height / 2)
             verify(Math.abs(appearanceHost().editHue - 0.25) < 0.01)
@@ -656,9 +672,9 @@ Item {
             mouseClick(track, track.width * 0.8, track.height / 2)
             verify(Math.abs(appearanceHost().editHue - 0.8) < 0.01)
             verify(first !== appearanceHost().editAccent.toString())
-            mouseClick(track, 0, track.height / 2)
+            mouseClick(track, 1, track.height / 2)
             verify(appearanceHost().editHue < 0.01)
-            mouseClick(track, track.width, track.height / 2)
+            mouseClick(track, track.width - 1, track.height / 2)
             verify(appearanceHost().editHue > 0.99)
         }
         function test_theQuickMenuRowOpensTheQuickMenuPageInsideAppearance() {

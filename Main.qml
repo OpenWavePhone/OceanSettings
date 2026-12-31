@@ -17,7 +17,10 @@ WRApplicationWindow {
     property var portalClient: null
     property var permissionClient: null
     property var applicationsBackend: null
-    readonly property real contentScale: Math.min(1, width / 686, height / 1220)
+    // As wide as the upright screen, whichever way the phone is held and even while the keyboard takes room from the height.
+    readonly property real shortSide: width > height
+        ? width * Math.min(Screen.width, Screen.height) / Math.max(1, Screen.width, Screen.height) : width
+    readonly property real contentScale: Math.min(1, shortSide / 686)
     signal exitRequested(bool home)
     onExitRequested: home => {
         if (settingsBackend) settingsBackend.closeApp(home)
