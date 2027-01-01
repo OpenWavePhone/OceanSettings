@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(SettingsBackendTests LANGUAGES CXX)
+project(SettingsBackendTests LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 find_package(Qt6 REQUIRED COMPONENTS Core)
@@ -13,6 +13,8 @@ pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0)
 add_executable(connectivity-backend-tests tst_connectivitybackend.cpp
     ../../../../userspace/sdk/libopenwave-connectivity/ConnectivityBackend.cpp ../../../../userspace/sdk/libopenwave-connectivity/ConnectivityBackend.h)
 target_link_libraries(connectivity-backend-tests PRIVATE Qt6::Core PkgConfig::GIO)
-find_program(GIO_TEST_PYTHON NAMES python3 PATHS /usr/bin NO_DEFAULT_PATH REQUIRED)
-add_test(NAME connectivity-backend COMMAND "${GIO_TEST_PYTHON}"
-    "${CMAKE_CURRENT_SOURCE_DIR}/mock_connectivity.py" $<TARGET_FILE:connectivity-backend-tests>)
+add_executable(mock-connectivity mock_connectivity.c)
+target_compile_definitions(mock-connectivity PRIVATE
+    OPENWAVE_DBUS_INTERFACE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../../../userspace/dbus/interfaces")
+target_link_libraries(mock-connectivity PRIVATE PkgConfig::GIO)
+add_test(NAME connectivity-backend COMMAND mock-connectivity $<TARGET_FILE:connectivity-backend-tests>)
