@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import OpenWave.Theme 1.0
 import OpenWave.Fonts 1.0
+import OpenWave.Controls 1.0
 
 Item {
     id: root
@@ -29,10 +30,7 @@ Item {
         readonly property var selectedPalette: palettes.find(item => item.key === Theme.palette) || palettes[0]
 
         Behavior on choicesOpacity {
-            NumberAnimation {
-                duration: root.reducedMotion ? 0 : 160
-                easing.type: Easing.OutCubic
-            }
+            WRMove { reduceMotion: root.reducedMotion }
         }
 
         Text {
@@ -58,7 +56,7 @@ Item {
             height: paletteCard.paletteExpanded ? 287 : 62
             radius: 20; color: "#808486"
             Behavior on height {
-                NumberAnimation { duration: root.reducedMotion ? 0 : 190; easing.type: Easing.OutCubic }
+                WRMove { reduceMotion: root.reducedMotion }
             }
         }
         AbstractButton {
@@ -80,7 +78,7 @@ Item {
                     x: parent.width - 60; y: 7; width: 48; height: 48
                     kind: "chevron"; rotation: paletteCard.paletteExpanded ? -90 : 90
                     color: "white"
-                    Behavior on rotation { NumberAnimation { duration: root.reducedMotion ? 0 : 160 } }
+                    Behavior on rotation { WRMove { reduceMotion: root.reducedMotion } }
                 }
             }
             background: Rectangle {

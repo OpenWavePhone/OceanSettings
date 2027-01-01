@@ -3,6 +3,7 @@ import QtQuick.Controls
 import OpenWave.Theme 1.0
 import OpenWave.Fonts 1.0
 import OceanSettings 1.0
+import OpenWave.Controls 1.0
 
 Item {
     id: root
@@ -199,7 +200,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         enabled: !root.category.length
         clip: true
-        Behavior on x { NumberAnimation { duration: root.reducedMotion ? 0 : 240; easing.type: Easing.OutCubic } }
+        Behavior on x { WRMove { reduceMotion: root.reducedMotion } }
         ScrollBar.vertical: ScrollBar { }
         Column {
             id: categoryRows
@@ -251,7 +252,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         clip: true
         Behavior on x {
-            NumberAnimation { id: detailSlide; duration: root.reducedMotion ? 0 : 240; easing.type: Easing.OutCubic }
+            WRMove { id: detailSlide; reduceMotion: root.reducedMotion }
         }
         ScrollBar.vertical: ScrollBar { }
         Column {

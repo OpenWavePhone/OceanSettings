@@ -1,2 +1,3 @@
 module OpenWave.Theme
 singleton Theme 1.0 Theme.qml
+singleton WRMotion 1.0 WRMotion.qml

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import OpenWave.Fonts 1.0
+import OpenWave.Controls 1.0
 
 Item {
     id: page
@@ -90,7 +91,7 @@ Item {
         contentHeight: list.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
         clip: true
-        Behavior on x { NumberAnimation { duration: page.reducedMotion ? 0 : 240; easing.type: Easing.OutCubic } }
+        Behavior on x { WRMove { reduceMotion: page.reducedMotion } }
         Column {
             id: list
             width: parent.width
@@ -150,7 +151,7 @@ Item {
         width: page.width; height: page.height
         enabled: page.depth === 1
         clip: true
-        Behavior on x { NumberAnimation { duration: page.reducedMotion ? 0 : 240; easing.type: Easing.OutCubic } }
+        Behavior on x { WRMove { reduceMotion: page.reducedMotion } }
         SettingsRow {
             id: detailsBack
             objectName: "settingsAppDetailsBack"
@@ -323,7 +324,7 @@ Item {
         largeText: page.largeText; reducedMotion: page.reducedMotion
         onBackRequested: page.back()
         onFileTypesRequested: { page.depth = 5; if (page.backend) page.backend.refreshFileTypes() }
-        Behavior on x { NumberAnimation { duration: page.reducedMotion ? 0 : 240; easing.type: Easing.OutCubic } }
+        Behavior on x { WRMove { reduceMotion: page.reducedMotion } }
     }
     AppDefaultsPage {
         objectName: "settingsAllFileTypesPage"
@@ -336,7 +337,7 @@ Item {
         applicationName: qsTr("Default apps")
         largeText: page.largeText; reducedMotion: page.reducedMotion
         onBackRequested: page.back()
-        Behavior on x { NumberAnimation { duration: page.reducedMotion ? 0 : 240; easing.type: Easing.OutCubic } }
+        Behavior on x { WRMove { reduceMotion: page.reducedMotion } }
     }
     AppDefaultsPage {
         objectName: "settingsAppDefaultsPage"
@@ -350,7 +351,7 @@ Item {
         application: page.selectedApplication
         largeText: page.largeText; reducedMotion: page.reducedMotion
         onBackRequested: page.back()
-        Behavior on x { NumberAnimation { duration: page.reducedMotion ? 0 : 240; easing.type: Easing.OutCubic } }
+        Behavior on x { WRMove { reduceMotion: page.reducedMotion } }
     }
     PermissionsPage {
         objectName: "settingsAppPermissionsPage"
@@ -365,6 +366,6 @@ Item {
         client: page.permissions; prompts: page.prompts
         largeText: page.largeText; reducedMotion: page.reducedMotion
         onBackRequested: page.back()
-        Behavior on x { NumberAnimation { duration: page.reducedMotion ? 0 : 240; easing.type: Easing.OutCubic } }
+        Behavior on x { WRMove { reduceMotion: page.reducedMotion } }
     }
 }

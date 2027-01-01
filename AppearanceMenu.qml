@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import OpenWave.Fonts 1.0
+import OpenWave.Controls 1.0
 
 Item {
     id: menuRoot
@@ -82,16 +83,16 @@ Item {
 
     SequentialAnimation {
         id: openAnimation
-        NumberAnimation { target: menuRoot; property: "dim"; to: 1; duration: menuRoot.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic }
-        NumberAnimation { target: menuRoot; property: "drawer"; to: 1; duration: menuRoot.reduceMotion ? 0 : 280; easing.type: Easing.OutCubic }
-        NumberAnimation { target: menuRoot; property: "itemsOpacity"; to: 1; duration: menuRoot.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic }
+        WRMove { target: menuRoot; property: "dim"; to: 1; reduceMotion: menuRoot.reduceMotion }
+        WRMove { target: menuRoot; property: "drawer"; to: 1; reduceMotion: menuRoot.reduceMotion }
+        WRMove { target: menuRoot; property: "itemsOpacity"; to: 1; reduceMotion: menuRoot.reduceMotion }
     }
 
     SequentialAnimation {
         id: closeAnimation
-        NumberAnimation { target: menuRoot; property: "itemsOpacity"; to: 0; duration: menuRoot.reduceMotion ? 0 : 110; easing.type: Easing.InCubic }
-        NumberAnimation { target: menuRoot; property: "drawer"; to: 0; duration: menuRoot.reduceMotion ? 0 : 200; easing.type: Easing.InCubic }
-        NumberAnimation { target: menuRoot; property: "dim"; to: 0; duration: menuRoot.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic }
+        WRMove { target: menuRoot; property: "itemsOpacity"; to: 0; quick: true; leaving: true; reduceMotion: menuRoot.reduceMotion }
+        WRMove { target: menuRoot; property: "drawer"; to: 0; leaving: true; reduceMotion: menuRoot.reduceMotion }
+        WRMove { target: menuRoot; property: "dim"; to: 0; leaving: true; reduceMotion: menuRoot.reduceMotion }
         ScriptAction { script: menuRoot.finishClose() }
     }
 

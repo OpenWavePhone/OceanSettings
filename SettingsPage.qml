@@ -179,14 +179,8 @@ Item {
 
     ParallelAnimation {
         id: tabCrossfade
-        NumberAnimation {
-            target: root; property: "tabIncomingOpacity"
-            from: 0; to: 1; duration: 240; easing.type: Easing.InOutQuad
-        }
-        NumberAnimation {
-            target: outgoingTabFrame; property: "opacity"
-            from: 1; to: 0; duration: 240; easing.type: Easing.InOutQuad
-        }
+        WRFade { target: root; property: "tabIncomingOpacity"; from: 0; to: 1 }
+        WRFade { target: outgoingTabFrame; property: "opacity"; from: 1; to: 0 }
         onFinished: {
             root.tabCapture = null
             root.tabSwitching = false
@@ -325,10 +319,7 @@ Item {
                                 color: Theme.accentColor
                                 opacity: root.currentTab === tabButton.index ? 1 : 0
                                 Behavior on opacity {
-                                    NumberAnimation {
-                                        duration: root.backend && root.backend.reduceMotion ? 0 : 240
-                                        easing.type: Easing.InOutQuad
-                                    }
+                                    WRFade { reduceMotion: !!root.backend && root.backend.reduceMotion }
                                 }
                             }
                         }
@@ -621,14 +612,9 @@ Item {
                 visible = false
             }
             Keys.onEscapePressed: close()
-            NumberAnimation {
-                id: menuRevealAnimation
-                target: wallpaperSourceMenu
-                property: "revealProgress"
-                from: 0
-                to: 1
-                duration: root.backend && root.backend.reduceMotion ? 0 : 180
-                easing.type: Easing.OutCubic
+            WRMove {
+                id: menuRevealAnimation; target: wallpaperSourceMenu; property: "revealProgress"; from: 0; to: 1
+                reduceMotion: !!root.backend && root.backend.reduceMotion
             }
             transform: Scale {
                 origin.x: wallpaperSourceMenu.sourceX
@@ -769,20 +755,11 @@ Item {
                 root.cropToolOpen = false
                 cropPage.x = root.width
             }
-            NumberAnimation {
-                id: cropOpen
-                target: cropPage; property: "x"
-                from: root.width; to: 0; duration: 300
-                easing.type: Easing.OutCubic
+            WRMove {
+                id: cropOpen; target: cropPage; property: "x"; from: root.width; to: 0; slow: true
                 onFinished: wallpaperCropDialog.cropReady = true
             }
-            NumberAnimation {
-                id: cropClose
-                target: cropPage; property: "x"
-                to: root.width; duration: 260
-                easing.type: Easing.InCubic
-                onFinished: wallpaperCropDialog.close()
-            }
+            WRMove { id: cropClose; target: cropPage; property: "x"; to: root.width; onFinished: wallpaperCropDialog.close(); leaving: true }
             background: Item {}
             contentItem: Item {
                 Rectangle {

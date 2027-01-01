@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import OpenWave.Fonts 1.0
 import OpenWave.QuickMenu as Applets
+import OpenWave.Controls 1.0
 
 Item {
     id: page
@@ -33,11 +34,11 @@ Item {
     readonly property real coverProgress: Math.max(slideProgress, quickMenuProgress)
     Behavior on slideProgress {
         enabled: !page.reduceMotion
-        NumberAnimation { duration: 300; easing.type: Easing.InOutCubic }
+        WRMove { slow: true }
     }
     Behavior on quickMenuProgress {
         enabled: !page.reduceMotion
-        NumberAnimation { duration: 300; easing.type: Easing.InOutCubic }
+        WRMove { slow: true }
     }
     readonly property color editAccent: manager ? manager.accentForHue(editHue) : "#3a6ea5"
     readonly property url previewSource: editCrop ? editImage : editWallpaper
@@ -158,10 +159,7 @@ Item {
     }
 
     Behavior on x {
-        NumberAnimation {
-            duration: page.reduceMotion ? 0 : 300
-            easing.type: Easing.InOutCubic
-        }
+        WRMove { slow: true; reduceMotion: page.reduceMotion }
     }
 
     Connections {
@@ -375,7 +373,7 @@ Item {
                 opacity: status === Image.Ready ? 1 : 0
                 Behavior on opacity {
                     enabled: !page.reduceMotion
-                    NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+                    WRFade {}
                 }
             }
             Text {
@@ -499,7 +497,7 @@ Item {
                         border.width: 6
                         Behavior on border.color {
                             enabled: !page.reduceMotion
-                            ColorAnimation { duration: 150 }
+                            WRColorFade { quick: true }
                         }
                     }
                     MouseArea {

@@ -1,5 +1,6 @@
 import QtQuick
 import OpenWave.Fonts 1.0
+import OpenWave.Controls 1.0
 
 Item {
     id: root
@@ -116,7 +117,7 @@ Item {
                     height: 44
                     radius: 22
                     color: "white"
-                    Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    Behavior on x { WRMove { quick: true } }
                 }
                 TapHandler {
                     onTapped: root.toggled(!root.enabledInMenu)

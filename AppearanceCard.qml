@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import OpenWave.Fonts 1.0
 import OpenWave.QuickMenu as Applets
+import OpenWave.Controls 1.0
 
 Item {
     id: card
@@ -19,7 +20,7 @@ Item {
     scale: tapArea.pressed ? 0.98 : 1
     Behavior on scale {
         enabled: !card.reduceMotion
-        NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+        WRMove { quick: true }
     }
     Accessible.role: Accessible.RadioButton
     Accessible.name: preset ? preset.name : ""
@@ -81,7 +82,7 @@ Item {
         opacity: card.selected ? 1 : 0
         Behavior on opacity {
             enabled: !card.reduceMotion
-            NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+            WRFade {}
         }
     }
 
