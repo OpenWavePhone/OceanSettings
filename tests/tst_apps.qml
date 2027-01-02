@@ -43,6 +43,22 @@ TestCase {
         property string error: ""
         property var records: [{application: "browser", permission: "files.read", name: "Browser", label: "Open selected files", state: "denied", trusted: false, supported: true, requestedAt: 1000}]
         function refreshApplications() {}
+        function setPermission(application, permission, state) {
+            apps.calls = apps.calls.concat([permission + " " + application + " " + state])
+            records = records.map(row => row.application === application && row.permission === permission
+                ? Object.assign({}, row, {state: state}) : row)
+        }
+    }
+    QtObject {
+        id: news
+        property bool available: true
+        property bool messagesOnLockScreen: false
+        property bool doNotDisturb: false
+        property var applications: []
+        function setApplication(id, on) {
+            apps.calls = apps.calls.concat(["app " + id + " " + on])
+            applications = applications.map(one => one.id === id ? {id: one.id, name: one.name, on: on} : one)
+        }
     }
     QtObject {
         id: stored
@@ -50,7 +66,7 @@ TestCase {
         property bool works: true
         function setAppWakeUps(value) { if (works) appWakeUps = value; return works }
     }
-    Component { id: view; AppsPage { width: 672; height: 1000; backend: apps; permissions: policies; preferences: stored; reducedMotion: true } }
+    Component { id: view; AppsPage { width: 672; height: 1000; backend: apps; permissions: policies; preferences: stored; notifications: news; reducedMotion: true } }
     property var page
     function init() { apps.uninstallBusy = false; apps.uninstalling = false; apps.requestedUninstall = ""; apps.calls = []; apps.appAction = ({}); page = createTemporaryObject(view, this); verify(page); wait(10) }
     function test_listsRegularAndSystemApps() {
@@ -111,6 +127,40 @@ TestCase {
         mouseClick(findChild(page, "settingsBackgroundAppsBack"))
         compare(page.depth, 0); verify(!background.visible)
         page.openBackgroundApps(); verify(page.back()); compare(page.depth, 0)
+    }
+    function test_notifications() {
+        const before = policies.records
+        news.applications = []; news.available = true
+        mouseClick(findChild(page, "settingsAppsNotifications"))
+        const view = findChild(page, "settingsNotificationsPage")
+        compare(page.depth, 7); verify(view.visible); compare(view.x, 0)
+        verify(findChild(view, "settingsNotificationsNobody").visible)
+        const messages = findChild(view, "settingsNotificationMessages"), still = findChild(view, "settingsDoNotDisturb")
+        verify(!messages.checked); mouseClick(messages); verify(news.messagesOnLockScreen); verify(messages.checked)
+        mouseClick(still); verify(news.doNotDisturb); verify(news.messagesOnLockScreen)
+        news.doNotDisturb = false; verify(!still.checked)
+        // The files were allowed and turned off, the browser was refused, and the website was refused before it could send anything.
+        news.applications = [{id: "files", name: "Files", on: false}, {id: "browser", name: "Browser", on: true}]
+        const refused = id => ({application: id, permission: "notifications", name: id, state: "denied", trusted: false, requestedAt: 5})
+        policies.records = before.concat([refused("browser"), refused("webapp"), {application: "quiet", permission: "notifications",
+            name: "quiet", state: "denied", trusted: false, requestedAt: 0}])
+        const row = id => findChild(view, "settingsNotifications_" + id)
+        compare(view.applications.map(one => one.id + " " + one.on), ["browser false", "files false", "webapp false"])
+        compare(row("webapp").heading, "Website")
+        wait(20)
+        mouseClick(row("files")); verify(row("files").checked)
+        mouseClick(row("browser")); verify(row("browser").checked)
+        view.contentY = Math.max(0, view.contentHeight - view.height); wait(10)
+        mouseClick(row("webapp")); verify(row("webapp").checked)
+        mouseClick(row("browser")); verify(!row("browser").checked)
+        mouseClick(row("webapp")); verify(!row("webapp").checked)
+        compare(apps.calls, ["app files true", "notifications browser granted", "app browser true", "notifications webapp granted",
+            "app browser false", "notifications webapp denied"])
+        news.available = false
+        verify(findChild(view, "settingsNotificationsUnavailable").visible); verify(!messages.enabled)
+        mouseClick(findChild(view, "settingsNotificationsBack")); compare(page.depth, 0)
+        page.openNotifications(); verify(page.back()); compare(page.depth, 0)
+        policies.records = before; news.available = true; news.messagesOnLockScreen = false
     }
     function test_leavingTabResetsNavigation() {
         page.openApplication(apps.applications[0]); page.depth = 2; page.visible = false

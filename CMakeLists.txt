@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 find_package(Qt6 6.10 REQUIRED COMPONENTS Qml Quick QuickControls2 Svg)
-find_package(OpenWaveSDK REQUIRED COMPONENTS Application Controls Fonts Theme Connectivity Time Wallpaper FileChooser Prompts ApplicationData Permissions Applications Identity)
+find_package(OpenWaveSDK REQUIRED COMPONENTS Application Controls Fonts Theme Connectivity Time Wallpaper FileChooser Prompts ApplicationData Permissions Applications Identity Notifications)
 qt_standard_project_setup(REQUIRES 6.10)
 if(NOT TARGET openwave-quickmenu)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../userspace/quickmenu" quickmenu)
@@ -30,7 +30,7 @@ qt_add_qml_module(appOceanSettings
     IMPORT_PATH "${OpenWaveSDK_QML_IMPORT_PATH}"
     QML_FILES
         Main.qml SettingsPage.qml AppearancePage.qml SubpageHeader.qml QuickMenuPage.qml QuickMenuAppletRow.qml AppearanceCard.qml AppearanceMenu.qml SettingsRow.qml SettingsSymbol.qml AccentPaletteCard.qml
-        FrostedBackground.qml PermissionsPage.qml AppDefaultsPage.qml DefaultAppsPage.qml BackgroundAppsPage.qml AppsPage.qml AppCover.qml
+        FrostedBackground.qml PermissionsPage.qml AppDefaultsPage.qml DefaultAppsPage.qml BackgroundAppsPage.qml NotificationsPage.qml AppsPage.qml AppCover.qml
     RESOURCES
         assets/icon.png assets/Pixel.png
 )
@@ -42,7 +42,7 @@ set_target_properties(appOceanSettings PROPERTIES
     INSTALL_RPATH "$ORIGIN/../lib;$ORIGIN/../lib64"
 )
 target_link_libraries(appOceanSettings PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Svg openwave-settings-registryplugin openwave-quickmenuplugin openwave-quickmenu)
-target_link_libraries(appOceanSettings PRIVATE OpenWave::Application OpenWave::Controls OpenWave::Fonts OpenWave::Theme OpenWave::Connectivity OpenWave::Time OpenWave::Wallpaper OpenWave::FileChooser OpenWave::Prompts OpenWave::ApplicationData OpenWave::Permissions OpenWave::Applications OpenWave::Identity)
+target_link_libraries(appOceanSettings PRIVATE OpenWave::Application OpenWave::Controls OpenWave::Fonts OpenWave::Theme OpenWave::Connectivity OpenWave::Time OpenWave::Wallpaper OpenWave::FileChooser OpenWave::Prompts OpenWave::ApplicationData OpenWave::Permissions OpenWave::Applications OpenWave::Identity OpenWave::Notifications)
 # FFmpeg with nothing in it but reading MP3, Ogg and M4A sound: build/third_party/ffmpeg-audio
 set(FFMPEG_AUDIO_DIR "${CMAKE_SYSROOT}/usr/lib/ffmpeg-audio" CACHE PATH "The small FFmpeg for ringtones")
 target_include_directories(appOceanSettings PRIVATE "${FFMPEG_AUDIO_DIR}/include")

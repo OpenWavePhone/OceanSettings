@@ -8,6 +8,7 @@ Item {
     property var backend: null
     property var permissions: null
     property var preferences: null
+    property var notifications: null
     property var prompts: null
     property bool largeText: false
     property bool reducedMotion: false
@@ -60,11 +61,16 @@ Item {
         pendingApplicationId = ""
         depth = 6
     }
+    function openNotifications() {
+        pendingApplicationId = ""
+        depth = 7
+        if (permissions) permissions.refreshApplications()
+    }
     function back() {
         if (!depth) return false
         if (prompts && prompts.busy) { prompts.cancel(); return true }
         if (backend) backend.cancelUninstallPrompt()
-        depth = depth === 3 ? 1 : depth === 4 || depth === 6 ? 0 : depth - 1
+        depth = depth === 3 ? 1 : depth === 4 || depth >= 6 ? 0 : depth - 1
         return true
     }
     onVisibleChanged: {
@@ -126,6 +132,13 @@ Item {
                 detail: qsTr("What apps may do while you don't use them")
                 largeText: page.largeText
                 onClicked: page.openBackgroundApps()
+            }
+            SettingsRow {
+                objectName: "settingsAppsNotifications"
+                heading: qsTr("Notifications")
+                detail: qsTr("Who may send them, and what a locked phone shows")
+                largeText: page.largeText
+                onClicked: page.openNotifications()
             }
             Text {
                 text: qsTr("Installed apps"); color: "#d4dadd"; font.family: Fonts.family
@@ -328,7 +341,7 @@ Item {
     }
     DefaultAppsPage {
         objectName: "settingsDefaultAppsPage"
-        x: page.depth === 4 ? 0 : page.depth > 4 ? -page.width : page.width
+        x: page.depth === 4 ? 0 : page.depth === 5 ? -page.width : page.width
         width: page.width; height: page.height
         visible: page.visible && (page.depth === 4 || (x > -page.width && x < page.width))
         enabled: page.depth === 4
@@ -345,6 +358,18 @@ Item {
         visible: page.visible && (page.depth === 6 || x < page.width)
         enabled: page.depth === 6
         preferences: page.preferences
+        largeText: page.largeText
+        onBackRequested: page.back()
+        Behavior on x { WRMove { reduceMotion: page.reducedMotion } }
+    }
+    NotificationsPage {
+        objectName: "settingsNotificationsPage"
+        x: page.depth === 7 ? 0 : page.width
+        width: page.width; height: page.height
+        visible: page.visible && (page.depth === 7 || x < page.width)
+        enabled: page.depth === 7
+        notifications: page.notifications; permissions: page.permissions
+        installed: page.backend ? page.backend.applications : []
         largeText: page.largeText
         onBackRequested: page.back()
         Behavior on x { WRMove { reduceMotion: page.reducedMotion } }

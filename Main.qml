@@ -16,6 +16,7 @@ WRApplicationWindow {
     property var promptClient: null
     property var portalClient: null
     property var permissionClient: null
+    property var notificationSettings: null
     property var applicationsBackend: null
     // As wide as the upright screen, whichever way the phone is held and even while the keyboard takes room from the height.
     readonly property real shortSide: width > height
@@ -68,6 +69,7 @@ WRApplicationWindow {
             promptClient: root.promptClient
             portalClient: root.portalClient
             permissionClient: root.permissionClient
+            notificationSettings: root.notificationSettings
             applicationsBackend: root.applicationsBackend
             displayClient: typeof Wallpaper !== "undefined" ? Wallpaper : null
             wallpaper: wallpaperImage

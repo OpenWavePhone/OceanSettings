@@ -374,6 +374,9 @@ Item {
             mouseClick(findChild(page, "settingsAppWakeUps")); compare(backend.appWakeUps, false)
             backend.appWakeUps = true
             verify(page.back()); compare(apps.depth, 0)
+            page.openSearchResult(page.searchEntries.find(entry => entry.title === "Do not disturb"))
+            tryCompare(apps, "depth", 7)
+            verify(page.back()); compare(apps.depth, 0)
             page.selectTab(page.accessibilityTab)
             verify(!apps.visible)
             compare(apps.applicationId, "")

@@ -14,6 +14,7 @@ Item {
     property var promptClient: null
     property var portalClient: null
     property var permissionClient: null
+    property var notificationSettings: null
     property var applicationsBackend: null
     property var displayClient: null
     property Item wallpaper
@@ -51,7 +52,10 @@ Item {
         {title: qsTr("Display size"), detail: qsTr("Size of everything on screen"), tab: accessibilityTab, key: "display"},
         {title: qsTr("Appearance"), detail: qsTr("Backgrounds, colors and wallpapers"), tab: appearanceTab, key: "appearance"},
         {title: qsTr("Apps"), detail: qsTr("Installed apps and application permissions"), tab: appsTab, key: "apps"},
-        {title: qsTr("App wake-ups"), detail: qsTr("Let sleeping apps look for news"), tab: appsTab, key: "wake-ups"}
+        {title: qsTr("App wake-ups"), detail: qsTr("Let sleeping apps look for news"), tab: appsTab, key: "wake-ups"},
+        {title: qsTr("Notifications"), detail: qsTr("Who may send them"), tab: appsTab, key: "notifications"},
+        {title: qsTr("Do not disturb"), detail: qsTr("Notifications without a sound"), tab: appsTab, key: "notifications"},
+        {title: qsTr("Messages on the lock screen"), detail: qsTr("What a locked phone shows"), tab: appsTab, key: "notifications"}
     ]
     readonly property var moduleSearchEntries: moduleEntries.reduce((result, entry) => {
         const tab = tabEntries.findIndex(item => item.moduleId === entry.id)
@@ -163,6 +167,8 @@ Item {
             moduleHost.openEntry(entry.entryKey)
         else if (entry && entry.tab === index && entry.key === "wake-ups")
             appsPage.openBackgroundApps()
+        else if (entry && entry.tab === index && entry.key === "notifications")
+            appsPage.openNotifications()
     }
 
     function revealCurrentTab() {
@@ -531,6 +537,7 @@ Item {
             permissions: root.permissionClient
             prompts: root.promptClient
             preferences: root.backend
+            notifications: root.notificationSettings
             largeText: root.largeText
             reducedMotion: root.backend ? root.backend.reduceMotion : false
         }

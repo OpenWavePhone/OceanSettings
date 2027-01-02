@@ -25,6 +25,7 @@
 #include <OpenWave/OpenWavePortals.h>
 #include <OpenWave/preferences.h>
 #include <OpenWave/OpenWavePromptClient.h>
+#include <OpenWave/NotificationSettings.h>
 #include <OpenWave/PermissionClient.h>
 
 int main(int argc, char *argv[])
@@ -61,6 +62,7 @@ int main(int argc, char *argv[])
     RingtoneLibrary ringtones(&portals);
     OpenWavePromptClient prompts;
     OpenWave::PermissionClient permissions;
+    NotificationSettings notificationSettings;
     ApplicationsBackend applications;
     QuickMenuAppletManager quickMenuApplets(QuickMenuAppletRegistry::shared());
     AppearanceManager appearances(QuickMenuAppearance::shared());
@@ -82,6 +84,7 @@ int main(int argc, char *argv[])
         ,{QStringLiteral("promptClient"), QVariant::fromValue(&prompts)}
         ,{QStringLiteral("portalClient"), QVariant::fromValue(&portals)}
         ,{QStringLiteral("permissionClient"), QVariant::fromValue(&permissions)}
+        ,{QStringLiteral("notificationSettings"), QVariant::fromValue(&notificationSettings)}
         ,{QStringLiteral("applicationsBackend"), QVariant::fromValue(&applications)}
     });
     QObject::connect(
