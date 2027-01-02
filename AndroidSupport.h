@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QThreadPool>
 #include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
@@ -29,7 +30,7 @@ public:
     bool installed() const { return m_installed; }
     QString state() const { return m_state; }
     bool startOnBoot() const { return m_startOnBoot; }
-    bool busy() const { return m_agentBusy || !m_operation.isEmpty(); }
+    bool busy() const { return m_agentBusy || m_requests > 0 || !m_operation.isEmpty(); }
     QString operation() const { return m_operation; }
     QVariantMap info() const { return m_info; }
     QString error() const { return m_error; }
@@ -52,7 +53,7 @@ signals:
     void finished(const QString &operation, bool success, const QString &message);
 
 private:
-    bool call(const char *method, const char *parameterType, bool value, QString *failure);
+    void request(const char *method, const char *parameterType = nullptr, bool value = false);
     void install(int descriptor, const QString &name);
     void runPackage(const QString &operation, int descriptor, const QString &name, bool deleteData);
     void setError(const QString &message);
@@ -66,6 +67,10 @@ private:
     bool m_startOnBoot = true;
     bool m_agentBusy = false;
     bool m_awaitingFile = false;
+    bool m_refreshing = false;
+    bool m_refreshAgain = false;
+    int m_requests = 0;
+    QThreadPool m_pool;
     QString m_state = QStringLiteral("not-installed");
     QString m_operation;
     QVariantMap m_info;

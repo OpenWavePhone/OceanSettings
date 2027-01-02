@@ -51,16 +51,14 @@ void stateChanged(GDBusConnection *, const char *, const char *, const char *, c
 
 char *agentOwner(GDBusConnection *bus, GError **error)
 {
-    GVariant *reply = g_dbus_connection_call_sync(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-                                                  "GetNameOwner", g_variant_new("(s)", AgentName), G_VARIANT_TYPE("(s)"),
-                                                  G_DBUS_CALL_FLAGS_NONE, 1000, nullptr, error);
+    GVariant *reply = openwave_call(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                                    "GetNameOwner", g_variant_new("(s)", AgentName), G_VARIANT_TYPE("(s)"), 1000, error);
     if (!reply) return nullptr;
     char *owner = nullptr;
     g_variant_get(reply, "(s)", &owner);
     g_variant_unref(reply);
-    reply = g_dbus_connection_call_sync(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-                                        "GetConnectionCredentials", g_variant_new("(s)", owner), G_VARIANT_TYPE("(a{sv})"),
-                                        G_DBUS_CALL_FLAGS_NONE, 1000, nullptr, error);
+    reply = openwave_call(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                          "GetConnectionCredentials", g_variant_new("(s)", owner), G_VARIANT_TYPE("(a{sv})"), 1000, error);
     bool trusted = false;
     if (reply) {
         GVariant *fields = g_variant_get_child_value(reply, 0);
@@ -92,6 +90,7 @@ QString remoteMessage(GError *error)
 AndroidSupport::AndroidSupport(OpenWavePortals *portals, QObject *parent)
     : QObject(parent), m_portals(portals)
 {
+    m_pool.setMaxThreadCount(2);
     GError *error = nullptr;
     m_bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, nullptr, &error);
     g_clear_error(&error);
@@ -128,6 +127,7 @@ AndroidSupport::AndroidSupport(OpenWavePortals *portals, QObject *parent)
 
 AndroidSupport::~AndroidSupport()
 {
+    m_pool.waitForDone();
     if (m_bus && m_subscription) g_dbus_connection_signal_unsubscribe(m_bus, m_subscription);
     if (m_bus) g_object_unref(m_bus);
 }
@@ -163,85 +163,91 @@ void AndroidSupport::refresh()
         emit changed();
         return;
     }
-    GError *error = nullptr;
-    char *owner = agentOwner(m_bus, &error);
-    if (!owner) {
-        g_clear_error(&error);
-        m_available = false;
-        m_state = QStringLiteral("unavailable");
-        emit changed();
+    if (m_refreshing) {
+        m_refreshAgain = true;
         return;
     }
-    GVariant *reply = g_dbus_connection_call_sync(m_bus, owner, AgentPath, AgentInterface, "GetState", nullptr,
-                                                  G_VARIANT_TYPE("(a{sv})"), G_DBUS_CALL_FLAGS_NONE, 5000, nullptr, &error);
-    g_free(owner);
-    if (!reply) {
-        g_clear_error(&error);
-        m_available = false;
-        emit changed();
-        return;
-    }
-    GVariant *dictionary = g_variant_get_child_value(reply, 0);
-    applyState(stateFrom(dictionary));
-    g_variant_unref(dictionary);
-    g_variant_unref(reply);
+    m_refreshing = true;
+    // The service can take long to answer while Android starts or stops, and Settings must not stand still.
+    m_pool.start([this] {
+        char *owner = agentOwner(m_bus, nullptr);
+        GVariant *reply = owner ? openwave_call(m_bus, owner, AgentPath, AgentInterface, "GetState", nullptr,
+                                                G_VARIANT_TYPE("(a{sv})"), 5000, nullptr) : nullptr;
+        const bool running = owner != nullptr, answered = reply != nullptr;
+        g_free(owner);
+        QVariantMap state;
+        if (reply) {
+            GVariant *dictionary = g_variant_get_child_value(reply, 0);
+            state = stateFrom(dictionary);
+            g_variant_unref(dictionary);
+            g_variant_unref(reply);
+        }
+        QMetaObject::invokeMethod(this, [this, running, answered, state] {
+            m_refreshing = false;
+            if (answered) {
+                applyState(state);
+            } else {
+                m_available = false;
+                if (!running) m_state = QStringLiteral("unavailable");
+                emit changed();
+            }
+            if (m_refreshAgain) {
+                m_refreshAgain = false;
+                refresh();
+            }
+        }, Qt::QueuedConnection);
+    });
 }
 
-bool AndroidSupport::call(const char *method, const char *parameterType, bool value, QString *failure)
+void AndroidSupport::request(const char *method, const char *parameterType, bool value)
 {
     if (!m_bus) {
-        *failure = tr("The system bus is unavailable.");
-        return false;
+        setError(tr("The system bus is unavailable."));
+        return;
     }
-    GError *error = nullptr;
-    char *owner = agentOwner(m_bus, &error);
-    if (!owner) {
-        *failure = tr("Android support service is not running.");
+    ++m_requests;
+    emit changed();
+    m_pool.start([this, method, parameterType, value] {
+        QString failure;
+        GError *error = nullptr;
+        char *owner = agentOwner(m_bus, nullptr);
+        GVariant *reply = owner ? openwave_call(m_bus, owner, AgentPath, AgentInterface, method,
+            parameterType ? g_variant_new(parameterType, gboolean(value)) : nullptr, nullptr, 30000, &error) : nullptr;
+        if (!owner) failure = tr("Android support service is not running.");
+        else if (!reply) failure = remoteMessage(error);
         g_clear_error(&error);
-        return false;
-    }
-    GVariant *parameters = parameterType ? g_variant_new(parameterType, gboolean(value)) : nullptr;
-    GVariant *reply = g_dbus_connection_call_sync(m_bus, owner, AgentPath, AgentInterface, method, parameters,
-                                                  nullptr, G_DBUS_CALL_FLAGS_NONE, 30000, nullptr, &error);
-    g_free(owner);
-    if (!reply) {
-        *failure = remoteMessage(error);
-        g_clear_error(&error);
-        return false;
-    }
-    g_variant_unref(reply);
-    return true;
+        g_free(owner);
+        if (reply) g_variant_unref(reply);
+        QMetaObject::invokeMethod(this, [this, failure] {
+            --m_requests;
+            if (!failure.isEmpty()) m_error = failure;
+            emit changed();
+            refresh();
+        }, Qt::QueuedConnection);
+    });
 }
 
 void AndroidSupport::start()
 {
-    QString failure;
     m_error.clear();
-    if (!call("Start", nullptr, false, &failure)) setError(failure);
-    refresh();
+    request("Start");
 }
 
 void AndroidSupport::stop()
 {
-    QString failure;
     m_error.clear();
-    if (!call("Stop", nullptr, false, &failure)) setError(failure);
-    refresh();
+    request("Stop");
 }
 
 void AndroidSupport::restart()
 {
-    QString failure;
     m_error.clear();
-    if (!call("Restart", nullptr, false, &failure)) setError(failure);
-    refresh();
+    request("Restart");
 }
 
 void AndroidSupport::setStartOnBoot(bool enabled)
 {
-    QString failure;
-    if (!call("SetStartOnBoot", "(b)", enabled, &failure)) setError(failure);
-    refresh();
+    request("SetStartOnBoot", "(b)", enabled);
 }
 
 void AndroidSupport::chooseAndInstall()

@@ -9,7 +9,7 @@
 #include <QPainter>
 #include <functional>
 #undef signals
-#include <gio/gio.h>
+#include <OpenWave/OpenWaveIdentity.h>
 
 namespace {
 
@@ -36,8 +36,8 @@ GVariant *call(const char *method, GVariant *parameters, const GVariantType *rep
             g_variant_unref(g_variant_ref_sink(parameters));
         return nullptr;
     }
-    GVariant *reply = g_dbus_connection_call_sync(bus, BusName, ObjectPath, InterfaceName, method,
-        parameters, replyType, G_DBUS_CALL_FLAGS_NONE, 15000, nullptr, &failure);
+    GVariant *reply = openwave_call(bus, BusName, ObjectPath, InterfaceName, method,
+        parameters, replyType, 15000, &failure);
     g_object_unref(bus);
     if (!reply)
         error = friendlyError(failure);

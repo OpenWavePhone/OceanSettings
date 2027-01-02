@@ -96,9 +96,8 @@ bool SettingsBackend::requestPowerAction(const QString &action)
         GError *error = nullptr;
         auto *bus = g_bus_get_sync(G_BUS_TYPE_SYSTEM, nullptr, &error);
         char *owner = bus ? openwave_service_owner(bus, "org.openwave.Power", "/run/openwave/powerd.pid", &error) : nullptr;
-        auto *reply = owner ? g_dbus_connection_call_sync(bus, owner, "/org/openwave/Power", "org.openwave.Power1",
-            action == QStringLiteral("restart") ? "Reboot" : "PowerOff", nullptr, G_VARIANT_TYPE("()"),
-            G_DBUS_CALL_FLAGS_NONE, 5000, nullptr, &error) : nullptr;
+        auto *reply = owner ? openwave_call(bus, owner, "/org/openwave/Power", "org.openwave.Power1",
+            action == QStringLiteral("restart") ? "Reboot" : "PowerOff", nullptr, G_VARIANT_TYPE("()"), 5000, &error) : nullptr;
         const QString failure = reply ? QString() : error ? QString::fromUtf8(error->message) : tr("The power service is unavailable.");
         if (reply) g_variant_unref(reply);
         g_free(owner); g_clear_error(&error); if (bus) g_object_unref(bus);
