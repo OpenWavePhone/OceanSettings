@@ -21,9 +21,11 @@ int main(int argc, char **argv)
         CHECK(settings.localHostname() == QStringLiteral("kbphone.local"));
         CHECK(!settings.reduceMotion());
         CHECK(!settings.largeText());
+        CHECK(settings.appWakeUps());
         CHECK(settings.saveDeviceName(QStringLiteral("  Ocean Phone  ")));
         CHECK(settings.setReduceMotion(true));
         CHECK(settings.setLargeText(true));
+        CHECK(settings.setAppWakeUps(false));
         CHECK(!settings.saveDeviceName(QStringLiteral("   ")));
         CHECK(!settings.saveDeviceName(QString(65, QChar('x'))));
         CHECK(!settings.saveDeviceName(QStringLiteral("Bad\nName")));
@@ -47,6 +49,7 @@ int main(int argc, char **argv)
         CHECK(reloaded.deviceName() == QStringLiteral("Ocean Phone"));
         CHECK(reloaded.reduceMotion());
         CHECK(reloaded.largeText());
+        CHECK(!reloaded.appWakeUps());
         CHECK(reloaded.setReduceMotion(false));
         CHECK(reloaded.saveDeviceName(QString::fromUtf8("Çağrı’s Phone")));
     }

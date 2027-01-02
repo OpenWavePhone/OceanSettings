@@ -124,6 +124,11 @@ bool SettingsBackend::largeText() const
     return m_settings.value(QStringLiteral("accessibility/largeText"), false).toBool();
 }
 
+bool SettingsBackend::appWakeUps() const
+{
+    return m_settings.value(QStringLiteral("applications/wakeUps"), true).toBool();
+}
+
 void SettingsBackend::setPreferenceWriter(PreferenceWriter writer)
 {
     m_writer = std::move(writer);
@@ -191,6 +196,11 @@ bool SettingsBackend::setReduceMotion(bool enabled)
 bool SettingsBackend::setLargeText(bool enabled)
 {
     return save(QStringLiteral("accessibility/largeText"), enabled);
+}
+
+bool SettingsBackend::setAppWakeUps(bool enabled)
+{
+    return save(QStringLiteral("applications/wakeUps"), enabled);
 }
 
 void SettingsBackend::refreshRadios()

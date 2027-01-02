@@ -20,6 +20,8 @@ Item {
         signal homeRequested()
         function saveDeviceName(name) { deviceName = name.trim(); return true }
         function setReduceMotion(value) { reduceMotion = value; return true }
+        property bool appWakeUps: true
+        function setAppWakeUps(value) { appWakeUps = value; return true }
         function setLargeText(value) { largeText = value; return true }
         function refreshRadios() {}
         function closeApp(home) { homeRequested() }
@@ -364,6 +366,13 @@ Item {
             const apps = findChild(page, "settingsAppsPage")
             verify(apps.visible)
             apps.openApplication({appId: "browser", name: "Browser", trusted: false})
+            verify(page.back()); compare(apps.depth, 0)
+            page.openSearchResult(page.searchEntries.find(entry => entry.title === "App wake-ups"))
+            tryCompare(page, "currentTab", page.appsTab); tryCompare(apps, "depth", 6)
+            tryCompare(findChild(page, "settingsBackgroundAppsPage"), "x", 0)
+            verify(findChild(page, "settingsAppWakeUps").checked)
+            mouseClick(findChild(page, "settingsAppWakeUps")); compare(backend.appWakeUps, false)
+            backend.appWakeUps = true
             verify(page.back()); compare(apps.depth, 0)
             page.selectTab(page.accessibilityTab)
             verify(!apps.visible)

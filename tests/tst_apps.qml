@@ -44,7 +44,13 @@ TestCase {
         property var records: [{application: "browser", permission: "files.read", name: "Browser", label: "Open selected files", state: "denied", trusted: false, supported: true, requestedAt: 1000}]
         function refreshApplications() {}
     }
-    Component { id: view; AppsPage { width: 672; height: 1000; backend: apps; permissions: policies; reducedMotion: true } }
+    QtObject {
+        id: stored
+        property bool appWakeUps: true
+        property bool works: true
+        function setAppWakeUps(value) { if (works) appWakeUps = value; return works }
+    }
+    Component { id: view; AppsPage { width: 672; height: 1000; backend: apps; permissions: policies; preferences: stored; reducedMotion: true } }
     property var page
     function init() { apps.uninstallBusy = false; apps.uninstalling = false; apps.requestedUninstall = ""; apps.calls = []; apps.appAction = ({}); page = createTemporaryObject(view, this); verify(page); wait(10) }
     function test_listsRegularAndSystemApps() {
@@ -85,6 +91,26 @@ TestCase {
         compare(action.heading, "Uninstall")
         apps.uninstalling = true; compare(action.heading, "Uninstalling…")
         apps.uninstalled("webapp"); compare(page.depth, 0); compare(page.applicationId, "")
+    }
+    function test_wakeUpsCanBeTurnedOff() {
+        const background = findChild(page, "settingsBackgroundAppsPage")
+        verify(!background.visible)
+        mouseClick(findChild(page, "settingsAppsBackgroundApps"))
+        compare(page.depth, 6); verify(background.visible); compare(background.x, 0)
+        const wakeUps = findChild(page, "settingsAppWakeUps")
+        verify(wakeUps.checked)
+        mouseClick(wakeUps)
+        compare(stored.appWakeUps, false); verify(!wakeUps.checked)
+        compare(wakeUps.detail, "Sleeping apps look for news only when you open them")
+        stored.works = false
+        mouseClick(wakeUps)
+        verify(!wakeUps.checked)
+        stored.works = true
+        mouseClick(wakeUps)
+        compare(stored.appWakeUps, true); verify(wakeUps.checked)
+        mouseClick(findChild(page, "settingsBackgroundAppsBack"))
+        compare(page.depth, 0); verify(!background.visible)
+        page.openBackgroundApps(); verify(page.back()); compare(page.depth, 0)
     }
     function test_leavingTabResetsNavigation() {
         page.openApplication(apps.applications[0]); page.depth = 2; page.visible = false

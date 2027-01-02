@@ -50,7 +50,8 @@ Item {
         {title: "Larger text", detail: "Increase text size in Settings", tab: accessibilityTab, key: "text"},
         {title: qsTr("Display size"), detail: qsTr("Size of everything on screen"), tab: accessibilityTab, key: "display"},
         {title: qsTr("Appearance"), detail: qsTr("Backgrounds, colors and wallpapers"), tab: appearanceTab, key: "appearance"},
-        {title: qsTr("Apps"), detail: qsTr("Installed apps and application permissions"), tab: appsTab, key: "apps"}
+        {title: qsTr("Apps"), detail: qsTr("Installed apps and application permissions"), tab: appsTab, key: "apps"},
+        {title: qsTr("App wake-ups"), detail: qsTr("Let sleeping apps look for news"), tab: appsTab, key: "wake-ups"}
     ]
     readonly property var moduleSearchEntries: moduleEntries.reduce((result, entry) => {
         const tab = tabEntries.findIndex(item => item.moduleId === entry.id)
@@ -160,6 +161,8 @@ Item {
         pendingSearchEntry = null
         if (entry && entry.tab === index && entry.entryKey)
             moduleHost.openEntry(entry.entryKey)
+        else if (entry && entry.tab === index && entry.key === "wake-ups")
+            appsPage.openBackgroundApps()
     }
 
     function revealCurrentTab() {
@@ -527,6 +530,7 @@ Item {
             backend: root.applicationsBackend
             permissions: root.permissionClient
             prompts: root.promptClient
+            preferences: root.backend
             largeText: root.largeText
             reducedMotion: root.backend ? root.backend.reduceMotion : false
         }

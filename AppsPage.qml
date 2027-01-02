@@ -7,6 +7,7 @@ Item {
     id: page
     property var backend: null
     property var permissions: null
+    property var preferences: null
     property var prompts: null
     property bool largeText: false
     property bool reducedMotion: false
@@ -55,11 +56,15 @@ Item {
         if (backend) { backend.loadDetails(application.appId); backend.refreshFileTypes() }
         if (permissions) permissions.refreshApplications()
     }
+    function openBackgroundApps() {
+        pendingApplicationId = ""
+        depth = 6
+    }
     function back() {
         if (!depth) return false
         if (prompts && prompts.busy) { prompts.cancel(); return true }
         if (backend) backend.cancelUninstallPrompt()
-        depth = depth === 3 ? 1 : depth === 4 ? 0 : depth - 1
+        depth = depth === 3 ? 1 : depth === 4 || depth === 6 ? 0 : depth - 1
         return true
     }
     onVisibleChanged: {
@@ -115,6 +120,13 @@ Item {
                 largeText: page.largeText
                 onClicked: { page.depth = 4; if (page.backend) { page.backend.refreshCategories(); page.backend.refreshFileTypes() } }
             }
+            SettingsRow {
+                objectName: "settingsAppsBackgroundApps"
+                heading: qsTr("Background apps")
+                detail: qsTr("What apps may do while you don't use them")
+                largeText: page.largeText
+                onClicked: page.openBackgroundApps()
+            }
             Text {
                 text: qsTr("Installed apps"); color: "#d4dadd"; font.family: Fonts.family
                 font.pixelSize: page.largeText ? 30 : 25
@@ -147,7 +159,7 @@ Item {
         }
     }
     Item {
-        x: page.depth === 1 ? 0 : page.depth > 1 ? -page.width : page.width
+        x: page.depth === 1 ? 0 : page.depth === 2 || page.depth === 3 ? -page.width : page.width
         width: page.width; height: page.height
         enabled: page.depth === 1
         clip: true
@@ -324,6 +336,17 @@ Item {
         largeText: page.largeText; reducedMotion: page.reducedMotion
         onBackRequested: page.back()
         onFileTypesRequested: { page.depth = 5; if (page.backend) page.backend.refreshFileTypes() }
+        Behavior on x { WRMove { reduceMotion: page.reducedMotion } }
+    }
+    BackgroundAppsPage {
+        objectName: "settingsBackgroundAppsPage"
+        x: page.depth === 6 ? 0 : page.width
+        width: page.width; height: page.height
+        visible: page.visible && (page.depth === 6 || x < page.width)
+        enabled: page.depth === 6
+        preferences: page.preferences
+        largeText: page.largeText
+        onBackRequested: page.back()
         Behavior on x { WRMove { reduceMotion: page.reducedMotion } }
     }
     AppDefaultsPage {

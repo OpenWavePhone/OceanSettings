@@ -15,6 +15,7 @@ class SettingsBackend : public QObject
     Q_PROPERTY(QString localHostname READ localHostname NOTIFY preferencesChanged)
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY preferencesChanged)
     Q_PROPERTY(bool largeText READ largeText NOTIFY preferencesChanged)
+    Q_PROPERTY(bool appWakeUps READ appWakeUps NOTIFY preferencesChanged)
     Q_PROPERTY(QString bluetoothStatus READ bluetoothStatus NOTIFY radiosChanged)
     Q_PROPERTY(QString wifiStatus READ wifiStatus NOTIFY radiosChanged)
     Q_PROPERTY(QVariantMap systemInfo READ systemInfo CONSTANT)
@@ -30,6 +31,7 @@ public:
     QString localHostname() const;
     bool reduceMotion() const;
     bool largeText() const;
+    bool appWakeUps() const;
     QString bluetoothStatus() const { return m_bluetoothStatus; }
     QString wifiStatus() const { return m_wifiStatus; }
     QVariantMap systemInfo() const { return m_systemInfo; }
@@ -39,6 +41,7 @@ public:
     Q_INVOKABLE bool saveDeviceName(const QString &name);
     Q_INVOKABLE bool setReduceMotion(bool enabled);
     Q_INVOKABLE bool setLargeText(bool enabled);
+    Q_INVOKABLE bool setAppWakeUps(bool enabled);
     Q_INVOKABLE void refreshRadios();
     Q_INVOKABLE void closeApp(bool home);
     Q_INVOKABLE bool requestPowerAction(const QString &action);
