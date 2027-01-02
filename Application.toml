@@ -9,6 +9,8 @@ icon = "share/icons/icon.png"
 single_instance = true
 accepts_paths = false
 draw_under_status_bar = true
+comment = "Configure your OpenWave device"
+categories = ["Settings"]
 
 [sandbox]
 profile = "standard"

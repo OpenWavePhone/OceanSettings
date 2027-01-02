@@ -7,7 +7,7 @@ SettingsBackend live here, with their assets and tests. Qt Creator's existing
 local project settings are preserved.
 
 See [Building](#building). The build stages `/usr/bin/ocean-settings`,
-`/usr/share/applications/ocean-settings.desktop`, its icon, fonts and licenses
+the app's bundle with its desktop entry and icon, fonts and licenses
 in the root filesystem. The launcher recognizes the installed desktop entry and executable
 before enabling Settings. Other app icons remain unavailable.
 

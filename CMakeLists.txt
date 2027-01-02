@@ -59,8 +59,6 @@ else()
     pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0)
     target_link_libraries(appOceanSettings PRIVATE PkgConfig::GIO)
 endif()
-install(FILES ocean-settings.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES assets/icon.png DESTINATION ${CMAKE_INSTALL_DATADIR}/pixmaps RENAME ocean-settings.png)
 
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/OpenWaveBundle.cmake")
 openwave_install_bundle(appOceanSettings com.openwave.settings SYSTEM)

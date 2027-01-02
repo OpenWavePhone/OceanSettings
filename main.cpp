@@ -34,7 +34,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("Ocean Settings"));
     QCoreApplication::setOrganizationName(QStringLiteral("OpenWave"));
-    QGuiApplication::setDesktopFileName(QStringLiteral("ocean-settings"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("com.openwave.settings"));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/OceanSettings/assets/icon.png")));
 
     SettingsBackend settings(openwavePreferencesPath());
